@@ -2,6 +2,7 @@ package org.example.quoraappclone.Controllers;
 
 import org.example.quoraappclone.Models.Tag;
 import org.example.quoraappclone.dtos.TagDTO;
+import org.example.quoraappclone.dtos.TagResponseDTO;
 import org.example.quoraappclone.services.TagService;
 import org.example.quoraappclone.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,19 +23,19 @@ public class TagController {
     }
 
     @GetMapping
-    public List<Tag> getAllTags(){
-        return tagService.getAllTags();
+    public List<TagResponseDTO> getAllTags(){
+        return tagService.getAllTags().stream().map(TagResponseDTO::from).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Tag> getTagById(@PathVariable Long id){
+    public ResponseEntity<TagResponseDTO> getTagById(@PathVariable Long id){
        Optional<Tag> tag=  tagService.getTagById(id);
-       return tag.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+       return tag.map(TagResponseDTO::from).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Tag createTag(@RequestBody TagDTO tagDTO){
-        return tagService.createTag(tagDTO);
+    public TagResponseDTO createTag(@RequestBody TagDTO tagDTO){
+        return TagResponseDTO.from(tagService.createTag(tagDTO));
 
     }
 

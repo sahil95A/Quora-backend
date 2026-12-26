@@ -5,6 +5,7 @@ import org.example.quoraappclone.Models.User;
 import org.example.quoraappclone.dtos.UserDTO;
 import org.example.quoraappclone.repositories.TagRepository;
 import org.example.quoraappclone.repositories.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,10 +15,12 @@ import java.util.Optional;
 public class UserService {
     private final UserRepository userRepository;
     private final TagRepository tagRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, TagRepository tagRepository){
+    public UserService(UserRepository userRepository, TagRepository tagRepository, PasswordEncoder passwordEncoder){
         this.userRepository= userRepository;
         this.tagRepository= tagRepository;
+        this.passwordEncoder= passwordEncoder;
     }
 
     public List<User> getAllUsers(){
@@ -31,7 +34,7 @@ public class UserService {
     public User createUser(UserDTO userDto){
         User user= new User();
         user.setUsername(userDto.getUsername());
-        user.setPassword(userDto.getPassword());
+        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
         return userRepository.save(user);
     }
 

@@ -2,11 +2,13 @@ package org.example.quoraappclone.Models;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.hibernate.engine.transaction.jta.platform.internal.JBossAppServerJtaPlatform;
 
 import java.util.Set;
 @Entity
 @Data
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 public class Question extends BaseModel {
 
     private String title;

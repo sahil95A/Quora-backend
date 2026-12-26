@@ -5,6 +5,7 @@ import org.example.quoraappclone.Models.Question;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -17,4 +18,8 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     Page<Question> findQuestionsByTags(Set<Long> tagIds, Pageable pageable);
 
     Question findQuestionById(Long id);
+
+    @Modifying
+    @Query("UPDATE Question q SET q.user = null WHERE q.user.id = :userId")
+    void removeUserFromQuestions(Long userId);
 }

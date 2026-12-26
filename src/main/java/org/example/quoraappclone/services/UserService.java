@@ -3,10 +3,13 @@ package org.example.quoraappclone.services;
 import org.example.quoraappclone.Models.Tag;
 import org.example.quoraappclone.Models.User;
 import org.example.quoraappclone.dtos.UserDTO;
+import org.example.quoraappclone.repositories.AnswerRepository;
+import org.example.quoraappclone.repositories.QuestionRepository;
 import org.example.quoraappclone.repositories.TagRepository;
 import org.example.quoraappclone.repositories.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,11 +19,16 @@ public class UserService {
     private final UserRepository userRepository;
     private final TagRepository tagRepository;
     private final PasswordEncoder passwordEncoder;
+    private final QuestionRepository questionRepository;
+    private final AnswerRepository answerRepository;
 
-    public UserService(UserRepository userRepository, TagRepository tagRepository, PasswordEncoder passwordEncoder){
+    public UserService(UserRepository userRepository, TagRepository tagRepository, PasswordEncoder passwordEncoder,
+                       QuestionRepository questionRepository, AnswerRepository answerRepository){
         this.userRepository= userRepository;
         this.tagRepository= tagRepository;
         this.passwordEncoder= passwordEncoder;
+        this.questionRepository= questionRepository;
+        this.answerRepository= answerRepository;
     }
 
     public List<User> getAllUsers(){
@@ -38,8 +46,13 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    // Keep the user's questions and answers, but without an author,
+    // so other people's answers and comments are not lost.
+    @Transactional
     public void deleteUser(Long id){
-        userRepository.deleteUserById(id);
+        questionRepository.removeUserFromQuestions(id);
+        answerRepository.removeUserFromAnswers(id);
+        userRepository.deleteById(id);
     }
 
     public void followTag(Long userId, Long tagId){

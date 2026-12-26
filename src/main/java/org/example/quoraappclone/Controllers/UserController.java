@@ -19,7 +19,7 @@ public class UserController {
 
     private UserFeedService userFeedService;
 
-    public UserController(UserService userService){
+    public UserController(UserService userService, UserFeedService userFeedService){
         this.userService= userService;
         this.userFeedService= userFeedService;
     }
@@ -52,7 +52,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/{id}/feed")
+    @GetMapping("/{userId}/feed")
     public ResponseEntity<List<Question>> getuserFeed(@PathVariable Long userId, @RequestParam int page, @RequestParam int size){
         return ResponseEntity.ok(userFeedService.getUserFeed(userId, page, size));
 

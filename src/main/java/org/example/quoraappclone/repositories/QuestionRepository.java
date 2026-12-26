@@ -14,7 +14,9 @@ import java.util.Set;
 @Repository
 public interface QuestionRepository extends JpaRepository<Question, Long> {
 
-    @Query("SELECT q from Question q join q.tags t where t.id in :tagIds")
+    // DISTINCT: a question with two of the tags must come back only once.
+    // ORDER BY: without a fixed order, a question could move from one page to another.
+    @Query("SELECT DISTINCT q from Question q join q.tags t where t.id in :tagIds order by q.id desc")
     Page<Question> findQuestionsByTags(Set<Long> tagIds, Pageable pageable);
 
     Question findQuestionById(Long id);

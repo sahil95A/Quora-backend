@@ -22,7 +22,7 @@ public class AnswerController {
         this.questionService = questionService;
     }
 
-    @GetMapping("/{questionId}")
+    @GetMapping("/question/{questionId}")
     public List<Answer> getAnswersByQuestionId(@PathVariable Long questionId,
                                                @RequestParam int page,
                                                @RequestParam int size){

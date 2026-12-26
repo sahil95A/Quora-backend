@@ -5,6 +5,7 @@ import org.example.quoraappclone.dtos.TagDTO;
 import org.example.quoraappclone.repositories.QuestionRepository;
 import org.example.quoraappclone.repositories.TagRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.swing.text.html.Option;
 import java.util.List;
@@ -34,8 +35,13 @@ public class TagService {
         return tagRepository.save(tag);
     }
 
+    // The rows that link this tag to questions and users must go first,
+    // or MySQL refuses to delete the tag.
+    @Transactional
     public void deleteTag(Long id){
-        tagRepository.deleteTagById(id);
+        tagRepository.removeTagFromQuestions(id);
+        tagRepository.removeTagFromUsers(id);
+        tagRepository.deleteById(id);
     }
 
 

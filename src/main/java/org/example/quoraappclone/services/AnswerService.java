@@ -37,7 +37,7 @@ public class AnswerService {
 
     public Answer createAnswer(AnswerDTO answerDTO){
         Answer answer= new Answer();
-        answer.setContent(answer.getContent());
+        answer.setContent(answerDTO.getContent());
         Optional<User> user = userRepository.findById(answerDTO.getUserId()); //finds the user related to the given id
         user.ifPresent(answer::setUser);
 

@@ -54,7 +54,7 @@ public class CommentService {
     }
 
     public void deleteComment(Long id){
-        commentRepository.deleteCommentById(id);
+        commentRepository.deleteById(id); // also deletes its replies (cascade in Comment)
     }
 
 }

@@ -2,7 +2,9 @@ package org.example.quoraappclone.Controllers;
 
 import org.example.quoraappclone.Models.Question;
 import org.example.quoraappclone.Models.User;
+import org.example.quoraappclone.dtos.QuestionResponseDTO;
 import org.example.quoraappclone.dtos.UserDTO;
+import org.example.quoraappclone.dtos.UserResponseDTO;
 import org.example.quoraappclone.services.UserFeedService;
 import org.example.quoraappclone.services.UserService;
 import org.springframework.http.ResponseEntity;
@@ -25,19 +27,19 @@ public class UserController {
     }
 
     @GetMapping
-    public List<User> getAllUsers(){
-        return userService.getAllUsers();
+    public List<UserResponseDTO> getAllUsers(){
+        return userService.getAllUsers().stream().map(UserResponseDTO::from).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id){
+    public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Long id){
         Optional<User> user = userService.getUserById(id);
-        return user.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        return user.map(UserResponseDTO::from).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public User createUser(@RequestBody UserDTO userDTO){
-        return userService.createUser(userDTO);
+    public UserResponseDTO createUser(@RequestBody UserDTO userDTO){
+        return UserResponseDTO.from(userService.createUser(userDTO));
     }
 
     @DeleteMapping("{id}")
@@ -53,8 +55,9 @@ public class UserController {
     }
 
     @GetMapping("/{userId}/feed")
-    public ResponseEntity<List<Question>> getuserFeed(@PathVariable Long userId, @RequestParam int page, @RequestParam int size){
-        return ResponseEntity.ok(userFeedService.getUserFeed(userId, page, size));
+    public ResponseEntity<List<QuestionResponseDTO>> getuserFeed(@PathVariable Long userId, @RequestParam int page, @RequestParam int size){
+        List<Question> questions = userFeedService.getUserFeed(userId, page, size);
+        return ResponseEntity.ok(questions.stream().map(QuestionResponseDTO::from).toList());
 
 
     }

@@ -2,6 +2,7 @@ package org.example.quoraappclone.Controllers;
 
 import org.example.quoraappclone.Models.Question;
 import org.example.quoraappclone.dtos.QuestionDTO;
+import org.example.quoraappclone.dtos.QuestionResponseDTO;
 import org.example.quoraappclone.services.QuestionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,20 +20,20 @@ public class QuestionController {
     }
 
     @GetMapping
-    public List<Question> getAllQuestions(@RequestParam int page,
+    public List<QuestionResponseDTO> getAllQuestions(@RequestParam int page,
                                           @RequestParam int size){
-        return questionService.getAllQuestion(page, size);
+        return questionService.getAllQuestion(page, size).stream().map(QuestionResponseDTO::from).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Question> getQuestionById(@PathVariable Long id){
+    public ResponseEntity<QuestionResponseDTO> getQuestionById(@PathVariable Long id){
         Optional<Question> question= questionService.getQuestionById(id);
-        return question.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        return question.map(QuestionResponseDTO::from).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Question createQuestion(@RequestBody QuestionDTO questionDTO){
-        return questionService.createQuestion(questionDTO);
+    public QuestionResponseDTO createQuestion(@RequestBody QuestionDTO questionDTO){
+        return QuestionResponseDTO.from(questionService.createQuestion(questionDTO));
 
     }
 

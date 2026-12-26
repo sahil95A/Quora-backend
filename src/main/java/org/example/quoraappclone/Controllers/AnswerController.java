@@ -2,6 +2,7 @@ package org.example.quoraappclone.Controllers;
 
 import org.example.quoraappclone.Models.Answer;
 import org.example.quoraappclone.dtos.AnswerDTO;
+import org.example.quoraappclone.dtos.AnswerResponseDTO;
 import org.example.quoraappclone.services.AnswerService;
 import org.example.quoraappclone.services.QuestionService;
 import org.springframework.http.ResponseEntity;
@@ -23,22 +24,22 @@ public class AnswerController {
     }
 
     @GetMapping("/question/{questionId}")
-    public List<Answer> getAnswersByQuestionId(@PathVariable Long questionId,
+    public List<AnswerResponseDTO> getAnswersByQuestionId(@PathVariable Long questionId,
                                                @RequestParam int page,
                                                @RequestParam int size){
-        return answerService.getAnswersByQuestionId(questionId, page, size);
+        return answerService.getAnswersByQuestionId(questionId, page, size).stream().map(AnswerResponseDTO::from).toList();
     }
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<Answer> getAnswerById(@PathVariable Long id){
+    public ResponseEntity<AnswerResponseDTO> getAnswerById(@PathVariable Long id){
         Optional<Answer> answer = answerService.getAnswerById(id);
-        return answer.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        return answer.map(AnswerResponseDTO::from).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Answer createAnswer(@RequestBody AnswerDTO answerDTO){
-        return answerService.createAnswer(answerDTO);
+    public AnswerResponseDTO createAnswer(@RequestBody AnswerDTO answerDTO){
+        return AnswerResponseDTO.from(answerService.createAnswer(answerDTO));
     }
 
     @DeleteMapping("/{id}")

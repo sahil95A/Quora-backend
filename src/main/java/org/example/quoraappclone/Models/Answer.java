@@ -22,7 +22,7 @@ public class Answer extends BaseModel {
     @JoinColumn(name = "user_id")
     private User user;
 
-    @OneToMany(mappedBy = "answer")
+    @OneToMany(mappedBy = "answer", cascade = CascadeType.ALL)
     private Set<Comment> comment;
 
     @ManyToMany

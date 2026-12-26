@@ -30,7 +30,7 @@ public class CommentController {
                                                @RequestParam int size){
         return commentService.getCommentsByAnswerId(answerId, page, size).stream().map(CommentResponseDTO::from).toList();
     }
-    @GetMapping("/comment/ {commentId}")
+    @GetMapping("/comment/{commentId}")
     public List<CommentResponseDTO> getRepliesByCommentId(@PathVariable Long commentId,
                                                @RequestParam int page,
                                                @RequestParam int size){

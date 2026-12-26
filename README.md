@@ -9,7 +9,7 @@ It is a backend only, so there are no web pages. You call it with `curl` or Post
 - **Users:** create, read and delete users. Passwords are hashed with BCrypt and are never sent back in a response.
 - **Questions and tags:** a question can have many tags, and a tag can be on many questions.
 - **Answers, comments and replies:** a comment belongs to an answer. A reply is a comment with a parent comment.
-- **Feed:** a user follows tags and gets the questions that have at least one of them.
+- **Feed:** a user follows tags and gets the questions that have at least one of them, newest first.
 - **Pages:** lists of questions, answers and comments, and the feed, are returned one page at a time.
 - **Safe deletes:** deleting a question also deletes its answers and comments. Deleting a comment also deletes its replies. Deleting a user keeps their questions and answers, but without an author.
 
@@ -155,7 +155,7 @@ All addresses start with `http://localhost:8080/api/v1`. Lists marked "paged" ne
 | GET, POST | `/users` | List or create users |
 | GET, DELETE | `/users/{id}` | Read or delete one user |
 | POST | `/users/{userId}/followTag/{tagId}` | Follow a tag |
-| GET | `/users/{userId}/feed` | Questions with the tags the user follows (paged) |
+| GET | `/users/{userId}/feed` | Questions with the tags the user follows, newest first (paged) |
 | GET, POST | `/questions` | List (paged) or create questions |
 | GET, DELETE | `/questions/{id}` | Read or delete one question |
 | GET, POST | `/tags` | List or create tags |
@@ -165,6 +165,7 @@ All addresses start with `http://localhost:8080/api/v1`. Lists marked "paged" ne
 | GET, DELETE | `/answers/{id}` | Read or delete one answer |
 | POST | `/comments` | Create a comment, or a reply if you send `parentCommentId` |
 | GET | `/comments/answer/{answerId}` | Comments and replies on an answer (paged) |
+| GET | `/comments/comment/{commentId}` | Replies to a comment (paged) |
 | GET, DELETE | `/comments/{id}` | Read or delete one comment |
 
 ## How the feed works
@@ -173,9 +174,12 @@ All addresses start with `http://localhost:8080/api/v1`. Lists marked "paged" ne
 2. One query finds the questions that have any of those tags:
 
 ```java
-@Query("SELECT q from Question q join q.tags t where t.id in :tagIds")
+@Query("SELECT DISTINCT q from Question q join q.tags t where t.id in :tagIds order by q.id desc")
 Page<Question> findQuestionsByTags(Set<Long> tagIds, Pageable pageable);
 ```
+
+- `DISTINCT` is needed because the join gives one row for each matching tag. Without it, a question with two followed tags would come back twice.
+- `order by q.id desc` puts the newest questions first. It also keeps the pages stable, so a question does not move between pages when nothing has changed.
 
 The database does the filtering and returns only one page. The other way is to load every question into Java and filter there, which gets slower as the number of questions grows.
 
@@ -183,8 +187,6 @@ The database does the filtering and returns only one page. The other way is to l
 
 - There is no login. Passwords are stored safely, but nothing checks them yet, so anyone can call any address.
 - Input is not checked. Some bad requests, like a question without `tagIds`, return `500` instead of `400`. Two users can also have the same username.
-- The feed has no fixed order, such as newest first. A question that matches two followed tags can show up on two pages.
 - The database has tables for likes, but there is no API for them yet.
-- The address that lists only the replies to a comment has a typing mistake (an extra space), so it is not in the table above.
 - The database password in this repository is for local use only.
-- The only automated test checks that the app starts. It needs MySQL to be running.
+- There are only two automated tests: one checks that the app starts, and one checks the feed. Both need MySQL to be running. Run the demo before the tests, because the tests use up some ids.

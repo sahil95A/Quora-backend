@@ -13,6 +13,4 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     Page<Comment> findByParentCommentId(Long parentCommentId, PageRequest pageable);
 
     Comment findCommentById(Long id);
-
-    void deleteCommentById(Long id);
 }
